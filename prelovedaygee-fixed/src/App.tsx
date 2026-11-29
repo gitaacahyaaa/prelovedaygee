@@ -1,3 +1,4 @@
+import { Star, withStars } from './components/Star';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, Instagram, Menu, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { getCatalog, getPublicSettings, type CatalogProduct } from './lib/catalog';
@@ -70,7 +71,7 @@ function Storefront() {
 
   return (
     <>
-      <div className="announcement">{storeSettings.announcement}</div>
+      <div className="announcement">{withStars(storeSettings.announcement)}</div>
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Preloveday Gee home">{storeSettings.brand_name}</a>
         <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'}>
@@ -93,21 +94,21 @@ function Storefront() {
           <div className="hero-art" aria-label="Preloved fashion collage">
             <img className="hero-image hero-image-main" fetchPriority="high" decoding="async" src={storeSettings.hero_image_main} alt="Main photo of the shop collection" />
             <img className="hero-image hero-image-small" decoding="async" src={storeSettings.hero_image_small} alt="Featured photo of the shop collection" />
-            <div className="hero-sticker"><div>{storeSettings.hero_sticker.split('\n').map((line, index) => <b key={`${line}-${index}`}>{line}</b>)}</div><span>✳</span></div>
+            <div className="hero-sticker"><div>{storeSettings.hero_sticker.split('\n').map((line, index) => <b key={`${line}-${index}`}>{line}</b>)}</div><span><Star /></span></div>
             <div className="hero-caption">{storeSettings.hero_caption}</div>
           </div>
           <a href="#shop" className="scroll-cue"><ArrowDown size={15} /> {storeSettings.scroll_label}</a>
         </section>
 
-        <section className="ticker" aria-label="Brand messages"><div className="ticker-track">{[0, 1].map((copy) => <div className="ticker-group" aria-hidden={copy === 1} key={copy}>{Array.from({ length: 6 }).flatMap((_, round) => tickerPhrases.map((phrase, index) => <span className="ticker-item" key={`${round}-${index}`}><span className="ticker-phrase">{phrase}</span><span className="ticker-star" aria-hidden="true">✳</span></span>))}</div>)}</div></section>
+        <section className="ticker" aria-label="Brand messages"><div className="ticker-track">{[0, 1].map((copy) => <div className="ticker-group" aria-hidden={copy === 1} key={copy}>{Array.from({ length: 6 }).flatMap((_, round) => tickerPhrases.map((phrase, index) => <span className="ticker-item" key={`${round}-${index}`}><span className="ticker-phrase">{phrase}</span><span className="ticker-star" aria-hidden="true"><Star /></span></span>))}</div>)}</div></section>
 
         <section className="shop-section" id="shop">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.catalog_eyebrow}</div><h2>{storeSettings.catalog_title_first} <span>{storeSettings.catalog_title_highlight}</span></h2></div><p>{storeSettings.catalog_description}</p></div>
           <div className="shop-toolbar"><div className="filters" aria-label="Catalog filters">{categories.map((category) => <button key={category.id} className={filter === category.id ? 'filter-chip active' : 'filter-chip'} onClick={() => setFilter(category.id)}>{category.label}</button>)}</div><label className="search-box"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={storeSettings.catalog_search_placeholder} /></label></div>
-          {loading ? <div className="catalog-message">{storeSettings.catalog_loading_text}</div> : loadError ? <div className="catalog-message error-message">{loadError}<br /><small>Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.</small></div> : productGroups.length ? <div className="category-shelves">{productGroups.map((group) => <section className="category-shelf" key={group.id}><div className="shelf-heading"><h3>{group.title}<span>.</span></h3><span>{String(group.products.length).padStart(2, '0')} {storeSettings.catalog_row_hint}</span></div><ExpandingCards products={group.products} whatsappNumber={whatsappNumber} /></section>)}</div> : <div className="catalog-message empty-state"><span className="empty-star">✳</span><h3>{storeSettings.catalog_empty_title}</h3><p>{storeSettings.catalog_empty_text}</p></div>}
+          {loading ? <div className="catalog-message">{storeSettings.catalog_loading_text}</div> : loadError ? <div className="catalog-message error-message">{loadError}<br /><small>Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local.</small></div> : productGroups.length ? <div className="category-shelves">{productGroups.map((group) => <section className="category-shelf" key={group.id}><div className="shelf-heading"><h3>{group.title}<span>.</span></h3><span>{String(group.products.length).padStart(2, '0')} {storeSettings.catalog_row_hint}</span></div><ExpandingCards products={group.products} whatsappNumber={whatsappNumber} /></section>)}</div> : <div className="catalog-message empty-state"><span className="empty-star"><Star /></span><h3>{storeSettings.catalog_empty_title}</h3><p>{storeSettings.catalog_empty_text}</p></div>}
         </section>
 
-        <section className="manifesto" id="story"><div className="manifesto-image"><img src={storeSettings.story_image} loading="lazy" decoding="async" alt="Shop story photo" /><span className="image-stamp">{storeSettings.story_stamp}</span></div><div className="manifesto-copy"><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.story_eyebrow}</div><h2>{storeSettings.story_title_one}<br />{storeSettings.story_title_two}<br /><span>{storeSettings.story_title_highlight}</span></h2><p>{storeSettings.story_text}</p><a href="#contact" className="text-link">{storeSettings.story_button} <ArrowRight size={16} /></a><div className="manifesto-doodle">✳</div></div></section>
+        <section className="manifesto" id="story"><div className="manifesto-image"><img src={storeSettings.story_image} loading="lazy" decoding="async" alt="Shop story photo" /><span className="image-stamp">{storeSettings.story_stamp}</span></div><div className="manifesto-copy"><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.story_eyebrow}</div><h2>{storeSettings.story_title_one}<br />{storeSettings.story_title_two}<br /><span>{storeSettings.story_title_highlight}</span></h2><p>{storeSettings.story_text}</p><a href="#contact" className="text-link">{storeSettings.story_button} <ArrowRight size={16} /></a><div className="manifesto-doodle"><Star /></div></div></section>
 
         <section className="contact-strip" id="contact"><div><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.contact_eyebrow}</div><h2>{storeSettings.contact_title_one}<br />{storeSettings.contact_title_two} <span>{storeSettings.contact_title_highlight}</span></h2></div><div className="contact-right"><p>{storeSettings.contact_text}</p><a className="button button-light" href={whatsappNumber ? `https://wa.me/${whatsappNumber.replace(/\D/g, '')}` : storeSettings.instagram_url} target="_blank" rel="noreferrer">{storeSettings.contact_button} <ArrowRight size={17} /></a></div></section>
       </main>
