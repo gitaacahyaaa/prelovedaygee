@@ -40,7 +40,7 @@ export default function ExpandingCards({ products, whatsappNumber }: Props) {
 
   return <>
     <div className="product-gallery" aria-label="Katalog produk">
-      {products.map((product) => {
+      {products.map((product, index) => {
         const sold = product.availability === 'sold';
         const image = [...(product.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
         return <article className={`product-tile${sold ? ' is-sold' : ''}`} key={product.id}>
@@ -52,7 +52,7 @@ export default function ExpandingCards({ products, whatsappNumber }: Props) {
             onClick={() => { setDetailProduct(product); setImageIndex(0); }}
           >
             <span className="product-tile-image">
-              {image ? <img src={image.image_url} alt={image.alt_text || product.name} loading="lazy" /> : <span className="product-tile-placeholder">P/G</span>}
+              {image ? <img src={image.image_url} alt={image.alt_text || product.name} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" /> : <span className="product-tile-placeholder">P/G</span>}
               {sold && <span className="tile-sold-stamp">SOLD</span>}
             </span>
             <span className="product-tile-caption"><span>{product.name}</span>{!sold && <span className="tile-detail-link">CEK DETAIL <ArrowRight size={14} /></span>}</span>

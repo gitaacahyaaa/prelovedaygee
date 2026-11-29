@@ -91,8 +91,8 @@ function Storefront() {
             <div className="hero-note"><Sparkles size={16} /> {storeSettings.hero_note}</div>
           </div>
           <div className="hero-art" aria-label="Kolase fashion preloved">
-            <img className="hero-image hero-image-main" src={storeSettings.hero_image_main} alt="Foto utama koleksi toko" />
-            <img className="hero-image hero-image-small" src={storeSettings.hero_image_small} alt="Foto pilihan koleksi toko" />
+            <img className="hero-image hero-image-main" fetchPriority="high" decoding="async" src={storeSettings.hero_image_main} alt="Foto utama koleksi toko" />
+            <img className="hero-image hero-image-small" decoding="async" src={storeSettings.hero_image_small} alt="Foto pilihan koleksi toko" />
             <div className="hero-sticker"><div>{storeSettings.hero_sticker.split('\n').map((line, index) => <b key={`${line}-${index}`}>{line}</b>)}</div><span>✳</span></div>
             <div className="hero-caption">{storeSettings.hero_caption}</div>
           </div>
@@ -107,7 +107,7 @@ function Storefront() {
           {loading ? <div className="catalog-message">{storeSettings.catalog_loading_text}</div> : loadError ? <div className="catalog-message error-message">{loadError}<br /><small>Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di .env.local.</small></div> : productGroups.length ? <div className="category-shelves">{productGroups.map((group) => <section className="category-shelf" key={group.id}><div className="shelf-heading"><h3>{group.title}<span>.</span></h3><span>{String(group.products.length).padStart(2, '0')} {storeSettings.catalog_row_hint}</span></div><ExpandingCards products={group.products} whatsappNumber={whatsappNumber} /></section>)}</div> : <div className="catalog-message empty-state"><span className="empty-star">✳</span><h3>{storeSettings.catalog_empty_title}</h3><p>{storeSettings.catalog_empty_text}</p></div>}
         </section>
 
-        <section className="manifesto" id="story"><div className="manifesto-image"><img src={storeSettings.story_image} alt="Foto cerita toko" /><span className="image-stamp">{storeSettings.story_stamp}</span></div><div className="manifesto-copy"><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.story_eyebrow}</div><h2>{storeSettings.story_title_one}<br />{storeSettings.story_title_two}<br /><span>{storeSettings.story_title_highlight}</span></h2><p>{storeSettings.story_text}</p><a href="#contact" className="text-link">{storeSettings.story_button} <ArrowRight size={16} /></a><div className="manifesto-doodle">✳</div></div></section>
+        <section className="manifesto" id="story"><div className="manifesto-image"><img src={storeSettings.story_image} loading="lazy" decoding="async" alt="Foto cerita toko" /><span className="image-stamp">{storeSettings.story_stamp}</span></div><div className="manifesto-copy"><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.story_eyebrow}</div><h2>{storeSettings.story_title_one}<br />{storeSettings.story_title_two}<br /><span>{storeSettings.story_title_highlight}</span></h2><p>{storeSettings.story_text}</p><a href="#contact" className="text-link">{storeSettings.story_button} <ArrowRight size={16} /></a><div className="manifesto-doodle">✳</div></div></section>
 
         <section className="contact-strip" id="contact"><div><div className="eyebrow"><span className="eyebrow-line" /> {storeSettings.contact_eyebrow}</div><h2>{storeSettings.contact_title_one}<br />{storeSettings.contact_title_two} <span>{storeSettings.contact_title_highlight}</span></h2></div><div className="contact-right"><p>{storeSettings.contact_text}</p><a className="button button-light" href={whatsappNumber ? `https://wa.me/${whatsappNumber.replace(/\D/g, '')}` : storeSettings.instagram_url} target="_blank" rel="noreferrer">{storeSettings.contact_button} <ArrowRight size={17} /></a></div></section>
       </main>

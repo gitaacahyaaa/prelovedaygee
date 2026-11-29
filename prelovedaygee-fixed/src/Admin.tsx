@@ -4,6 +4,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import type { Availability, CatalogProduct, ProductCondition } from './lib/catalog';
 import { DEFAULT_STORE_CONTENT, type StoreContent } from './lib/storefront';
+import { optimizeImage } from './lib/image';
 import './admin.css';
 
 type Category = { id: string; name: string; slug: string; parent_id: string | null; is_active: boolean };
@@ -138,13 +139,14 @@ export default function Admin() {
       : await supabase.from('products').insert(payload).select('id').single();
     if (result.error || !result.data) { setNotice(`Produk gagal disimpan: ${result.error?.message ?? 'periksa isian.'}`); setBusy(false); return; }
     const productId = result.data.id as string;
-    for (const file of files) {
+    for (const original of files) {
+      const file = await optimizeImage(original);
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
       const path = `${productId}/${crypto.randomUUID()}-${safeName}`;
-      const upload = await supabase.storage.from('product-images').upload(path, file, { upsert: false });
+      const upload = await supabase.storage.from('product-images').upload(path, file, { upsert: false, cacheControl: '31536000' });
       if (upload.error) { setNotice(`Produk tersimpan, tetapi foto gagal diunggah: ${upload.error.message}`); setBusy(false); return; }
       const imageUrl = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-      const imageInsert = await supabase.from('product_images').insert({ product_id: productId, image_url: imageUrl, alt_text: payload.name, sort_order: (editingProduct?.product_images.length ?? 0) + files.indexOf(file) });
+      const imageInsert = await supabase.from('product_images').insert({ product_id: productId, image_url: imageUrl, alt_text: payload.name, sort_order: (editingProduct?.product_images.length ?? 0) + files.indexOf(original) });
       if (imageInsert.error) { setNotice(`Produk tersimpan, tetapi data foto gagal disimpan: ${imageInsert.error.message}`); setBusy(false); return; }
     }
     setNotice('Produk berhasil disimpan.'); setFiles([]); setBusy(false); await loadAdminData();
@@ -203,12 +205,13 @@ export default function Admin() {
     setBusy(false);
   }
 
-  async function uploadHomepageImage(key: keyof StoreContent, file?: File) {
-    if (!file) return;
+  async function uploadHomepageImage(key: keyof StoreContent, originalFile?: File) {
+    if (!originalFile) return;
     setBusy(true); setNotice('Mengunggah foto…');
+    const file = await optimizeImage(originalFile, 1800);
     const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, '-');
     const path = `homepage/${key}/${crypto.randomUUID()}-${safeName}`;
-    const { error } = await supabase.storage.from('site-assets').upload(path, file, { upsert: false });
+    const { error } = await supabase.storage.from('site-assets').upload(path, file, { upsert: false, cacheControl: '31536000' });
     if (error) { setNotice(`Foto gagal diunggah: ${error.message}. Pastikan migration foto beranda sudah dijalankan.`); setBusy(false); return; }
     const publicUrl = supabase.storage.from('site-assets').getPublicUrl(path).data.publicUrl;
     const oldMarker = '/storage/v1/object/public/site-assets/';
