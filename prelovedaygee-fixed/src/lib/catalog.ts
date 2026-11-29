@@ -48,6 +48,6 @@ export async function getPublicSettings() {
 
 export function getWhatsAppOrderUrl(phone: string, product: Pick<CatalogProduct, 'name' | 'slug' | 'availability'>) {
   if (product.availability !== 'available') return null;
-  const message = `Hi, saya ingin pesan ${product.name} (${product.slug}).`;
+  const message = `Hi, I'm interested in ${product.name} (${product.slug}).`;
   return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
 }
